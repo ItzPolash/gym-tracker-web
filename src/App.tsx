@@ -1,9 +1,170 @@
-import {useEffect,useRef,useState} from 'react';
-import {db,saveRoutine,deleteRoutine,saveSession,discard} from './db';
-import {type Routine,type Session,start} from './model';
-import {Routines} from './Routines';
-import {Workout} from './Workout';
-import {Home,History,Calendar} from './Review';
-import './style.css';
-export default function App(){const [routines,setRoutines]=useState<Routine[]>([]),[sessions,setSessions]=useState<Session[]>([]),[tab,setTab]=useState('Home'),[error,setError]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[selected,setSelected]=useState<string|null>(null);const queue=useRef(Promise.resolve());async function refresh(){const [r,s]=await db.transaction('r',db.routines,db.sessions,()=>Promise.all([db.routines.toArray(),db.sessions.toArray()]));setRoutines(r.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));setSessions(s.sort((a,b)=>b.startedAt.localeCompare(a.startedAt)));setLoading(false);}useEffect(()=>{refresh().catch(e=>{setError(`Could not open local storage: ${e.message}`);setLoading(false);});const listener=()=>void refresh().catch(e=>setError(e.message));window.addEventListener('focus',listener);return()=>window.removeEventListener('focus',listener);},[]);function run(fn:()=>Promise<unknown>):Promise<boolean>{setBusy(true);const result=queue.current.then(async()=>{try{await fn();await refresh();setError('');return true;}catch(e){setError((e as Error).message);return false;}});queue.current=result.then(()=>{});void queue.current.then(()=>setBusy(false));return result;}const onOpen=(s:Session)=>{setSelected(s.id);window.scrollTo(0,0);};const selectedSession=sessions.find(s=>s.id===selected);
-return <><header><a className="brand" href="#" onClick={()=>{setTab('Home');setSelected(null);}}>◈ <span>GYM TRACK</span></a><span className="device-status">ON THIS DEVICE</span></header><main>{error&&<div role="alert" className="error">{error}<button onClick={()=>void refresh().catch(e=>setError(e.message))}>Retry</button></div>}{loading?<p>Opening your training…</p>:selectedSession?<Workout session={selectedSession} routines={routines} sessions={sessions} busy={busy} onBack={()=>setSelected(null)} onEdit={fn=>void run(async()=>{const s=await db.sessions.get(selectedSession.id);if(!s)throw Error('Workout not found.');fn(s);await saveSession(s);})} onDiscard={()=>void run(async()=>{await discard(selectedSession);setSelected(null);})}/>:tab==='Home'?<Home sessions={sessions} routines={routines} onOpen={onOpen} onRoutines={()=>setTab('Routines')}/>:tab==='History'?<History sessions={sessions} onOpen={onOpen}/>:tab==='Calendar'?<Calendar sessions={sessions} onOpen={onOpen}/>:<Routines routines={routines} busy={busy} onSave={r=>run(()=>saveRoutine(r))} onDelete={id=>void run(()=>deleteRoutine(id))} onStart={r=>void run(async()=>{const s=start(r,await db.sessions.toArray());await saveSession(s);onOpen(s);})}/>}</main><nav aria-label="Main navigation">{[['Home','⌂'],['Routines','▤'],['History','◷'],['Calendar','▦']].map(([name,icon])=><button key={name} aria-current={tab===name&&!selected?'page':undefined} onClick={()=>{setTab(name);setSelected(null);window.scrollTo(0,0);}}><span aria-hidden="true">{icon}</span>{name}</button>)}</nav></>;}
+import { useEffect, useRef, useState } from "react";
+import { db, saveRoutine, deleteRoutine, saveSession, discard } from "./db";
+import { type Routine, type Session, start } from "./model";
+import { Routines } from "./Routines";
+import { Workout } from "./Workout";
+import { Home, History, Calendar } from "./Review";
+import { Settings } from "./Settings";
+import "./style.css";
+export default function App() {
+  const [routines, setRoutines] = useState<Routine[]>([]),
+    [sessions, setSessions] = useState<Session[]>([]),
+    [tab, setTab] = useState("Home"),
+    [error, setError] = useState(""),
+    [loading, setLoading] = useState(true),
+    [busy, setBusy] = useState(false),
+    [selected, setSelected] = useState<string | null>(null);
+  const queue = useRef(Promise.resolve());
+  const pending = useRef(0);
+  async function refresh() {
+    const [r, s] = await db.transaction("r", db.routines, db.sessions, () =>
+      Promise.all([db.routines.toArray(), db.sessions.toArray()]),
+    );
+    setRoutines(r.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+    setSessions(s.sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
+    setLoading(false);
+  }
+  useEffect(() => {
+    refresh().catch((e) => {
+      setError(`Could not open local storage: ${e.message}`);
+      setLoading(false);
+    });
+    const listener = () => void refresh().catch((e) => setError(e.message));
+    window.addEventListener("focus", listener);
+    return () => window.removeEventListener("focus", listener);
+  }, []);
+  function run(fn: () => Promise<unknown>): Promise<boolean> {
+    pending.current++;
+    setBusy(true);
+    const result = queue.current.then(async () => {
+      try {
+        await fn();
+        await refresh();
+        setError("");
+        return true;
+      } catch (e) {
+        setError((e as Error).message);
+        return false;
+      }
+    });
+    queue.current = result.then(() => {});
+    void queue.current.then(() => {
+      pending.current--;
+      if (!pending.current) setBusy(false);
+    });
+    return result;
+  }
+  const onOpen = (s: Session) => {
+    setSelected(s.id);
+    window.scrollTo(0, 0);
+  };
+  const selectedSession = sessions.find((s) => s.id === selected);
+  return (
+    <>
+      <header>
+        <a
+          className="brand"
+          href="#"
+          onClick={() => {
+            setTab("Home");
+            setSelected(null);
+          }}
+        >
+          ◈ <span>GYM TRACK</span>
+        </a>
+        <span className="device-status">ON THIS DEVICE</span>
+      </header>
+      <main>
+        {error && (
+          <div role="alert" className="error">
+            {error}
+            <button
+              onClick={() => void refresh().catch((e) => setError(e.message))}
+            >
+              Retry
+            </button>
+          </div>
+        )}
+        {loading ? (
+          <p>Opening your training…</p>
+        ) : selectedSession ? (
+          <Workout
+            session={selectedSession}
+            routines={routines}
+            sessions={sessions}
+            busy={busy}
+            onBack={() => setSelected(null)}
+            onEdit={(fn) =>
+              void run(async () => {
+                const s = await db.sessions.get(selectedSession.id);
+                if (!s) throw Error("Workout not found.");
+                fn(s);
+                await saveSession(s);
+              })
+            }
+            onDiscard={() =>
+              void run(async () => {
+                await discard(selectedSession);
+                setSelected(null);
+              })
+            }
+          />
+        ) : tab === "Home" ? (
+          <Home
+            sessions={sessions}
+            routines={routines}
+            onOpen={onOpen}
+            onRoutines={() => setTab("Routines")}
+          />
+        ) : tab === "History" ? (
+          <History sessions={sessions} onOpen={onOpen} />
+        ) : tab === "Calendar" ? (
+          <Calendar sessions={sessions} onOpen={onOpen} />
+        ) : tab === "Settings" ? null : (
+          <Routines
+            routines={routines}
+            busy={busy}
+            onSave={(r) => run(() => saveRoutine(r))}
+            onDelete={(id) => void run(() => deleteRoutine(id))}
+            onStart={(r) =>
+              void run(async () => {
+                const s = start(r, await db.sessions.toArray());
+                await saveSession(s);
+                onOpen(s);
+              })
+            }
+          />
+        )}
+        <div hidden={tab !== "Settings" || !!selected}>
+          <Settings
+            run={run}
+            busy={busy}
+            onRestored={() => setSelected(null)}
+          />
+        </div>
+      </main>
+      <nav aria-label="Main navigation">
+        {[
+          ["Home", "⌂"],
+          ["Routines", "▤"],
+          ["History", "◷"],
+          ["Calendar", "▦"],
+          ["Settings", "⚙"],
+        ].map(([name, icon]) => (
+          <button
+            key={name}
+            aria-current={tab === name && !selected ? "page" : undefined}
+            onClick={() => {
+              setTab(name);
+              setSelected(null);
+              window.scrollTo(0, 0);
+            }}
+          >
+            <span aria-hidden="true">{icon}</span>
+            {name}
+          </button>
+        ))}
+      </nav>
+    </>
+  );
+}
