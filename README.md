@@ -13,7 +13,9 @@ Open **https://itzpolash.github.io/gym-tracker-web/** in Safari. Choose **Share 
 - Follow system appearance or choose light/dark.
 - Export/restore versioned JSON backups in Settings; request persistent storage.
 
-Your workouts remain in this browser on this device. They are not committed to GitHub or synced between devices. Export backups to Files regularly. Clearing website data removes workouts. Use the installed app consistently: data entered in another browser or browsing context may be separate. Multiple simultaneously editing tabs are not a supported workflow.
+Your workouts remain in this browser on this device. They are not committed to GitHub or synced between devices. Clearing website data removes workouts. Use the installed app consistently: data entered in another browser or browsing context may be separate. Multiple simultaneously editing tabs are not a supported workflow.
+
+To save a separate backup wherever you choose, open Settings → Local backup file → Save to Files. On iPhone, choose Save to Files from the share sheet and select On My iPhone or another folder. Safari does not let a web app retain write access to that file, so repeat this action to update your backup. Browsers with a writable file picker open the file chooser directly. Download backup is available as a fallback. Restore accepts both `.json` and `.txt` backups containing the Gym Track JSON format. All of these actions work offline.
 
 ## Development
 

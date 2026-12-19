@@ -12,6 +12,16 @@ export type Backup = {
   routines: Routine[];
   sessions: Session[];
 };
+export type BackupData = Pick<Backup, "routines" | "sessions">;
+
+export function makeBackup(data: BackupData): Backup {
+  return {
+    format: "gym-track",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    ...data,
+  };
+}
 const text = (v: unknown): v is string => typeof v === "string";
 const date = (v: unknown) => text(v) && Number.isFinite(Date.parse(v));
 const object = (v: unknown): v is Record<string, unknown> =>
@@ -104,13 +114,12 @@ export function validateBackup(value: unknown): Backup {
   return value as unknown as Backup;
 }
 export async function exportBackup(): Promise<Backup> {
-  return db.transaction("r", db.routines, db.sessions, async () => ({
-    format: "gym-track",
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    routines: await db.routines.toArray(),
-    sessions: await db.sessions.toArray(),
-  }));
+  return db.transaction("r", db.routines, db.sessions, async () =>
+    makeBackup({
+      routines: await db.routines.toArray(),
+      sessions: await db.sessions.toArray(),
+    }),
+  );
 }
 export async function restoreBackup(value: unknown) {
   const b = validateBackup(value);

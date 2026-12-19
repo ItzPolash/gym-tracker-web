@@ -87,13 +87,90 @@ test("mobile routine, resumed offline workout, history, backup and restore", asy
     .click();
   await page.getByLabel("Theme", { exact: true }).selectOption("light");
   await expect(page.locator("html")).toHaveClass("light");
+
+  // Safari's share sheet accepts the file on the initiating tap; simulate a
+  // browser that supports text files but cannot share application/json.
+  await page.evaluate(() => {
+    Object.defineProperty(window, "showSaveFilePicker", {
+      value: undefined,
+      configurable: true,
+    });
+    Object.defineProperty(navigator, "canShare", {
+      value: (data: ShareData) => data.files?.[0]?.type === "text/plain",
+      configurable: true,
+    });
+    Object.defineProperty(navigator, "share", {
+      value: async (data: ShareData) => {
+        const file = data.files![0];
+        Reflect.set(window, "sharedBackup", {
+          name: file.name,
+          body: await file.text(),
+        });
+      },
+      configurable: true,
+    });
+  });
+  await page
+    .getByRole("button", { name: "Save to Files", exact: true })
+    .click();
+  await expect(
+    page.getByText("Check your chosen folder in Files for the backup."),
+  ).toBeVisible();
+  const shared = await page.evaluate(() => Reflect.get(window, "sharedBackup"));
+  expect(shared.name).toBe("gym-track.txt");
+  expect(JSON.parse(shared.body)).toMatchObject({
+    format: "gym-track",
+    version: 1,
+    routines: [{ name: "Push day" }],
+    sessions: [{ name: "Push day", completedAt: expect.any(String) }],
+  });
+
+  // A browser with a writable picker saves directly into the selected file.
+  await page.evaluate(() => {
+    Object.defineProperty(window, "showSaveFilePicker", {
+      value: async () => ({
+        name: "my-workouts.json",
+        createWritable: async () => ({
+          write: async (file: File) =>
+            Reflect.set(window, "pickedBackup", await file.text()),
+          close: async () => {},
+        }),
+      }),
+      configurable: true,
+    });
+  });
+  await page
+    .getByRole("button", { name: "Save to Files", exact: true })
+    .click();
+  await expect(
+    page.getByText("Backup saved to my-workouts.json."),
+  ).toBeVisible();
+  const picked = await page.evaluate(() =>
+    JSON.parse(Reflect.get(window, "pickedBackup")),
+  );
+  expect(picked.routines).toEqual(JSON.parse(shared.body).routines);
+  expect(picked.sessions).toEqual(JSON.parse(shared.body).sessions);
+
+  await page.evaluate(() => {
+    Object.defineProperty(window, "showSaveFilePicker", {
+      value: async () => {
+        throw new DOMException("Cancelled", "AbortError");
+      },
+      configurable: true,
+    });
+  });
+  await page
+    .getByRole("button", { name: "Save to Files", exact: true })
+    .click();
+  await expect(page.getByText("File save cancelled.")).toBeVisible();
+
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export backup" }).click();
+  await page.getByRole("button", { name: "Download backup" }).click();
   const download = await downloadPromise;
   const file = await download.path();
   expect(file).toBeTruthy();
   page.once("dialog", (d) => d.accept());
-  await page.getByLabel("Restore a Gym Track JSON backup").setInputFiles(file!);
+  await page.getByLabel("Restore a Gym Track backup file").setInputFiles(file!);
   await expect(page.getByText("Backup restored successfully.")).toBeVisible();
   await page
     .getByRole("navigation")

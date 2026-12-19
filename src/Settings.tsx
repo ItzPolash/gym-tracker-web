@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { exportBackup, restoreBackup, validateBackup } from "./backup";
+import { restoreBackup, validateBackup, type BackupData } from "./backup";
+import {
+  downloadBackup,
+  makeBackupFile,
+  saveBackupToFiles,
+} from "./backupFile";
 type Appearance = "system" | "light" | "dark";
 export function Settings({
   run,
   busy,
+  backupData,
   onRestored,
 }: {
   run: (fn: () => Promise<unknown>) => Promise<boolean>;
   busy: boolean;
+  backupData: BackupData | null;
   onRestored: () => void;
 }) {
   const [appearance, setAppearance] = useState<Appearance>(() => {
@@ -19,6 +26,8 @@ export function Settings({
       }
     }),
     [message, setMessage] = useState(""),
+    [fileMessage, setFileMessage] = useState(""),
+    [savingFile, setSavingFile] = useState(false),
     [online, setOnline] = useState(navigator.onLine),
     [persistent, setPersistent] = useState(false);
   const {
@@ -116,38 +125,64 @@ export function Settings({
         )}
       </article>
       <article className="card">
-        <h2>Backup & restore</h2>
+        <h2>Local backup file</h2>
         <p className="muted">
-          Your workouts stay in this browser on this device. Save JSON backups
-          to Files regularly, especially before clearing website data or
-          changing phones.
+          Your workouts save automatically on this device. To keep a separate
+          copy, choose a file or folder. On iPhone, choose Save to Files in the
+          share sheet, then select On My iPhone or another location. Tap Save to
+          Files again whenever you want to update that backup.
         </p>
-        <button
-          disabled={busy}
-          onClick={() =>
-            void run(async () => {
-              const backup = await exportBackup();
-              const blob = new Blob([JSON.stringify(backup, null, 2)], {
-                type: "application/json",
-              });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = `gym-track-${new Date().toISOString().slice(0, 10)}.json`;
-              a.click();
-              setTimeout(() => URL.revokeObjectURL(url), 30000);
-              setMessage("Backup downloaded. Save it in Files.");
-            })
-          }
-        >
-          Export backup
-        </button>
+        <div className="button-row">
+          <button
+            className="primary"
+            disabled={busy || savingFile || !backupData}
+            onClick={async () => {
+              if (!backupData) return;
+              setSavingFile(true);
+              setFileMessage("");
+              try {
+                // The file picker and share sheet must open from the tap itself.
+                setFileMessage(
+                  await saveBackupToFiles(makeBackupFile(backupData)),
+                );
+              } catch (error) {
+                setFileMessage(
+                  error instanceof DOMException && error.name === "AbortError"
+                    ? "File save cancelled."
+                    : "Could not save the file. Try again or use Download backup.",
+                );
+              } finally {
+                setSavingFile(false);
+              }
+            }}
+          >
+            {savingFile ? "Saving…" : "Save to Files"}
+          </button>
+          <button
+            disabled={busy || savingFile || !backupData}
+            onClick={() => {
+              if (!backupData) return;
+              downloadBackup(
+                makeBackupFile(backupData),
+                `gym-track-${new Date().toISOString().slice(0, 10)}.json`,
+              );
+              setFileMessage("Backup downloaded. Save it in Files.");
+            }}
+          >
+            Download backup
+          </button>
+        </div>
+        {fileMessage && (
+          <p role="status" className="notice">
+            {fileMessage}
+          </p>
+        )}
         <label>
-          Restore a Gym Track JSON backup
+          Restore a Gym Track backup file
           <input
             type="file"
-            accept=".json,application/json"
-            disabled={busy}
+            accept=".json,.txt,application/json,text/plain"
+            disabled={busy || savingFile}
             onChange={async (e) => {
               const file = e.target.files?.[0];
               e.target.value = "";

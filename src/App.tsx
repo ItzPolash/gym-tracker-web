@@ -12,17 +12,24 @@ export default function App() {
     [tab, setTab] = useState("Home"),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
+    [storageReady, setStorageReady] = useState(false),
     [busy, setBusy] = useState(false),
     [selected, setSelected] = useState<string | null>(null);
   const queue = useRef(Promise.resolve());
   const pending = useRef(0);
   async function refresh() {
-    const [r, s] = await db.transaction("r", db.routines, db.sessions, () =>
-      Promise.all([db.routines.toArray(), db.sessions.toArray()]),
-    );
-    setRoutines(r.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
-    setSessions(s.sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
-    setLoading(false);
+    try {
+      const [r, s] = await db.transaction("r", db.routines, db.sessions, () =>
+        Promise.all([db.routines.toArray(), db.sessions.toArray()]),
+      );
+      setRoutines(r.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+      setSessions(s.sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
+      setStorageReady(true);
+      setLoading(false);
+    } catch (error) {
+      setStorageReady(false);
+      throw error;
+    }
   }
   useEffect(() => {
     refresh().catch((e) => {
@@ -139,6 +146,7 @@ export default function App() {
           <Settings
             run={run}
             busy={busy}
+            backupData={storageReady ? { routines, sessions } : null}
             onRestored={() => setSelected(null)}
           />
         </div>
