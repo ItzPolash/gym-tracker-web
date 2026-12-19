@@ -72,14 +72,16 @@ export default function App() {
         <a
           className="brand"
           href="#"
-          onClick={() => {
+          aria-label="Go to Home"
+          onClick={(event) => {
+            event.preventDefault();
             setTab("Home");
             setSelected(null);
+            window.scrollTo(0, 0);
           }}
         >
-          ◈ <span>GYM TRACK</span>
+          ◈
         </a>
-        <span className="device-status">ON THIS DEVICE</span>
       </header>
       <main>
         {error && (

@@ -70,23 +70,21 @@ select:focus-visible {
 header {
   max-width: 1080px;
   margin: auto;
-  padding: calc(22px + env(safe-area-inset-top)) 24px 20px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   border-bottom: 1px solid var(--line);
 }
 .brand {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
   color: var(--accent);
   text-decoration: none;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 850;
-  letter-spacing: 2px;
 }
-.brand span {
-  font-size: 14px;
-}
-.device-status,
 .eyebrow {
   font-size: 10px;
   font-weight: 750;
@@ -434,8 +432,8 @@ html.light body {
     flex-wrap: wrap;
   }
   header {
-    padding-left: 18px;
-    padding-right: 18px;
+    padding-left: 8px;
+    padding-right: 8px;
   }
   .stats {
     gap: 7px;
@@ -448,12 +446,6 @@ html.light body {
   }
   .set-row {
     gap: 7px;
-  }
-  .device-status {
-    font-size: 8px;
-  }
-  .brand {
-    font-size: 20px;
   }
   button {
     padding: 11px 13px;
