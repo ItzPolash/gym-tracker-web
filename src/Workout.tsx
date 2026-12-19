@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import {
   type Session,
   type Routine,
@@ -75,18 +75,6 @@ export function Workout({
           ? `${total - done} sets skipped. Your workout is saved.`
           : "Changes save on this device. Close and resume whenever you need."}
       </p>
-      <Notes
-        key={s.id}
-        label="Workout notes"
-        value={s.notes}
-        disabled={readonly}
-        onSave={(v) =>
-          onEdit((s) => {
-            active(s);
-            s.notes = v;
-          })
-        }
-      />
       {s.exercises.map((e, i) => (
         <article className="card" key={e.id}>
           <p className="eyebrow">
@@ -100,62 +88,42 @@ export function Workout({
             <span>DONE</span>
           </div>
           {e.sets.map((set, j) => (
-            <div key={set.id}>
-              <div className="set-row">
-                <span className="set-index">{j + 1}</span>
-                <Numeric
-                  live
-                  disabled={readonly}
-                  label={`${e.name} set ${j + 1} weight`}
-                  value={kg(set)}
-                  onCommit={(weight) =>
-                    onEdit((s) =>
-                      changeSet(s, i, j, { weight, weightUnit: "kg" }),
-                    )
-                  }
-                />
-                <Numeric
-                  live
-                  disabled={readonly}
-                  label={`${e.name} set ${j + 1} reps`}
-                  integer
-                  value={set.reps}
-                  onCommit={(reps) =>
-                    onEdit((s) => changeSet(s, i, j, { reps }))
-                  }
-                />
-                <button
-                  className={`check ${set.isCompleted ? "complete" : ""}`}
-                  aria-label={`${e.name} set ${j + 1} complete`}
-                  aria-pressed={set.isCompleted}
-                  disabled={readonly}
-                  onClick={() =>
-                    onEdit((s) =>
-                      changeSet(s, i, j, {
-                        isCompleted: !s.exercises[i].sets[j].isCompleted,
-                      }),
-                    )
-                  }
-                >
-                  {set.isCompleted ? "✓" : "○"}
-                </button>
-              </div>
-              <details>
-                <summary>
-                  Set {j + 1} notes{set.notes ? " · saved" : ""}
-                </summary>
-                <Notes
-                  value={set.notes}
-                  label={`Set ${j + 1} notes`}
-                  disabled={readonly}
-                  onSave={(notes) =>
-                    onEdit((s) => {
-                      active(s);
-                      s.exercises[i].sets[j].notes = notes;
-                    })
-                  }
-                />
-              </details>
+            <div className="set-row" key={set.id}>
+              <span className="set-index">{j + 1}</span>
+              <Numeric
+                live
+                disabled={readonly}
+                label={`${e.name} set ${j + 1} weight`}
+                value={kg(set)}
+                onCommit={(weight) =>
+                  onEdit((s) =>
+                    changeSet(s, i, j, { weight, weightUnit: "kg" }),
+                  )
+                }
+              />
+              <Numeric
+                live
+                disabled={readonly}
+                label={`${e.name} set ${j + 1} reps`}
+                integer
+                value={set.reps}
+                onCommit={(reps) => onEdit((s) => changeSet(s, i, j, { reps }))}
+              />
+              <button
+                className={`check ${set.isCompleted ? "complete" : ""}`}
+                aria-label={`${e.name} set ${j + 1} complete`}
+                aria-pressed={set.isCompleted}
+                disabled={readonly}
+                onClick={() =>
+                  onEdit((s) =>
+                    changeSet(s, i, j, {
+                      isCompleted: !s.exercises[i].sets[j].isCompleted,
+                    }),
+                  )
+                }
+              >
+                {set.isCompleted ? "✓" : "○"}
+              </button>
             </div>
           ))}
           {!readonly && (
@@ -206,20 +174,6 @@ export function Workout({
               </button>
             </div>
           )}
-          <details className="details">
-            <summary>Exercise notes{e.notes ? " · saved" : ""}</summary>
-            <Notes
-              label={`${e.name} notes`}
-              disabled={readonly}
-              value={e.notes}
-              onSave={(notes) =>
-                onEdit((s) => {
-                  active(s);
-                  s.exercises[i].notes = notes;
-                })
-              }
-            />
-          </details>
         </article>
       ))}
       {!readonly && (
@@ -252,42 +206,5 @@ export function Workout({
         </>
       )}
     </section>
-  );
-}
-function Notes({
-  value,
-  label,
-  disabled,
-  onSave,
-}: {
-  value: string;
-  label: string;
-  disabled: boolean;
-  onSave: (v: string) => void;
-}) {
-  const [draft, setDraft] = useState(value);
-  const focused = useRef(false);
-  useEffect(() => {
-    if (!focused.current) setDraft(value);
-  }, [value]);
-  if (disabled) return value ? <p className="session-note">{value}</p> : null;
-  return (
-    <label>
-      {label}
-      <textarea
-        value={draft}
-        onFocus={() => {
-          focused.current = true;
-        }}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          onSave(e.target.value);
-        }}
-        onBlur={() => {
-          focused.current = false;
-          if (draft !== value) onSave(draft);
-        }}
-      />
-    </label>
   );
 }

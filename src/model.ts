@@ -1,4 +1,5 @@
 export type Target = { id: string; weight: number; reps: number };
+// Legacy notes remain in the stored model for existing data and version 1 backups.
 export type Exercise = {
   id: string;
   name: string;
@@ -114,14 +115,14 @@ export function start(r: Routine, sessions: Session[]): Session {
     id: uid(),
     routineId: r.id,
     name: r.name,
-    notes: r.notes,
+    notes: "",
     startedAt: new Date().toISOString(),
     completedAt: null,
     exercises: r.exercises.map((e) => ({
       id: uid(),
       sourceExerciseID: e.id,
       name: e.name,
-      notes: e.notes,
+      notes: "",
       sets: e.sets.map((t, i) => {
         const p = priorSet(r, e, i, sessions);
         return {

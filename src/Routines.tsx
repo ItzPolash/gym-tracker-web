@@ -63,13 +63,6 @@ export function Routines({
               onChange={(e) => edit((r) => (r.name = e.target.value))}
             />
           </label>
-          <label>
-            Routine notes
-            <textarea
-              value={draft.notes}
-              onChange={(e) => edit((r) => (r.notes = e.target.value))}
-            />
-          </label>
           {draft.exercises.map((ex, i) => (
             <article className="card" key={ex.id}>
               <div className="section-heading">
@@ -125,15 +118,6 @@ export function Routines({
                   placeholder="e.g. Bench press"
                   onChange={(e) =>
                     edit((r) => (r.exercises[i].name = e.target.value))
-                  }
-                />
-              </label>
-              <label>
-                Exercise notes
-                <textarea
-                  value={ex.notes}
-                  onChange={(e) =>
-                    edit((r) => (r.exercises[i].notes = e.target.value))
                   }
                 />
               </label>
@@ -239,7 +223,6 @@ export function Routines({
             {r.exercises.reduce((n, e) => n + e.sets.length, 0)} SETS
           </p>
           <h2>{r.name}</h2>
-          {r.notes && <p className="muted">{r.notes}</p>}
           <div className="exercise-preview">
             {r.exercises.map((e) => (
               <div key={e.id}>

@@ -54,27 +54,6 @@ export function SessionList({
             {s.exercises.length > 3 && (
               <p className="muted">＋{s.exercises.length - 3} more exercises</p>
             )}
-            {(s.notes ||
-              s.exercises.some(
-                (e) => e.notes || e.sets.some((x) => x.notes),
-              )) && (
-              <p className="muted">
-                {s.notes ||
-                  s.exercises
-                    .map((e) =>
-                      e.notes
-                        ? `${e.name}: ${e.notes}`
-                        : e.sets
-                            .map((x, i) =>
-                              x.notes
-                                ? `${e.name}, set ${i + 1}: ${x.notes}`
-                                : "",
-                            )
-                            .find(Boolean),
-                    )
-                    .find(Boolean)}
-              </p>
-            )}
           </button>
         </article>
       ))}

@@ -11,6 +11,7 @@ test("mobile routine, resumed offline workout, history, backup and restore", asy
     .getByRole("button", { name: "Routines", exact: true })
     .click();
   await page.getByRole("button", { name: "New routine" }).click();
+  await expect(page.locator("main textarea")).toHaveCount(0);
   await page.getByLabel("Routine name", { exact: true }).fill("Push day");
   await page.getByLabel("Exercise name", { exact: true }).fill("Bench press");
   await page.getByLabel("Exercise 1 set 1 weight", { exact: true }).fill("40");
@@ -20,6 +21,7 @@ test("mobile routine, resumed offline workout, history, backup and restore", asy
     page.getByRole("heading", { name: "Push day", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Start / resume workout" }).click();
+  await expect(page.locator("main textarea, main details")).toHaveCount(0);
   await expect(
     page.getByLabel("Bench press set 1 weight", { exact: true }),
   ).toHaveValue("40");

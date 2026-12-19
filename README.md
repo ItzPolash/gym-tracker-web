@@ -10,8 +10,8 @@ The original project was built with SwiftUI and SwiftData in Xcode. Gym Track We
 
 Open **https://itzpolash.github.io/gym-tracker-web/** in Safari. Choose **Share → Add to Home Screen** (enable Open as Web App if offered). Launch the installed app online once. In Settings, wait for offline readiness, then test with airplane mode. The first visit and application updates require a connection.
 
-- Create routines with ordered exercises, per-set kg/repetition targets and notes.
-- Start/resume workouts, prefill each set from its last completed occurrence, record notes, add/remove sets and finish partial sessions.
+- Create routines with ordered exercises and per-set kg/repetition targets.
+- Start/resume workouts, prefill each set from its last completed occurrence, add/remove sets and finish partial sessions.
 - Review immutable history, volume, duration, period comparisons and a six-week chart.
 - Track gym days, streaks and best performed sets; browse the monthly calendar.
 - Follow system appearance or choose light/dark.
@@ -33,7 +33,7 @@ npm run build
 npm run preview
 ```
 
-Development uses `/gym-tracker-web/`. For a real iPhone service-worker test, use the deployed HTTPS site; a LAN HTTP dev server does not provide service-worker installation. Workout fields save valid values and notes as you type; routine target edits apply on leaving a field before saving the routine. Invalid numeric drafts revert; completion and save failures display errors.
+Development uses `/gym-tracker-web/`. For a real iPhone service-worker test, use the deployed HTTPS site; a LAN HTTP dev server does not provide service-worker installation. Workout fields save valid values as you type; routine target edits apply on leaving a field before saving the routine. Invalid numeric drafts revert; completion and save failures display errors.
 
 ```sh
 npm run test:e2e

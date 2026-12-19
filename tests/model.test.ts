@@ -80,8 +80,16 @@ describe("Swift behavior parity", () => {
   });
   it("roundtrips backup and leaves data intact on invalid restore", async () => {
     const r = make();
+    r.notes = "Legacy routine note";
+    r.exercises[0].notes = "Legacy exercise note";
     await saveRoutine(r);
-    await saveSession(start(r, []));
+    const s = start(r, []);
+    expect(s.notes).toBe("");
+    expect(s.exercises[0].notes).toBe("");
+    s.notes = "Legacy workout note";
+    s.exercises[0].notes = "Legacy logged exercise note";
+    s.exercises[0].sets[0].notes = "Legacy set note";
+    await saveSession(s);
     const b = await exportBackup();
     await restoreBackup(b);
     expect(await exportBackup()).toMatchObject({

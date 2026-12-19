@@ -25,6 +25,6 @@ if let backupError { Text(backupError).foregroundStyle(.red) }
 
 4. Run the app on the iPhone with the existing store. Tap **Prepare web backup**, then **Save backup to Files** and choose Save to Files from the share sheet.
 5. Open the installed web app → Settings → Restore. Select the JSON file. Restore replaces existing web data; export a web backup first if needed.
-6. Check routine counts, historical sessions, volume, notes, and any unfinished session. Export a new backup from the web app and keep it in Files.
+6. Check routine counts, historical sessions, volume, and any unfinished session. Export a new backup from the web app and keep it in Files. Legacy notes are preserved in the backup data for compatibility.
 
 The exporter preserves IDs, ordering, timestamps, snapshot relationships, per-set targets and kg/lb units. It does not copy appearance preferences. There is no automatic access to a SwiftData database from Safari. If the original store has invalid values, import rejects it without changing web data; resolve the original data before retrying.
