@@ -1,6 +1,10 @@
 # Gym Track Web
 
-An offline iPhone gym tracker rebuilt from [Basic-iOS-Gym-Tracker](https://github.com/ItzPolash/Basic-iOS-Gym-Tracker). React, TypeScript, Vite and IndexedDB. No account or backend.
+An offline gym tracker for iPhone, rebuilt as an installable Progressive Web App (PWA) using React, TypeScript, Vite and IndexedDB. No account or backend.
+
+**[Original iOS app — Basic-iOS-Gym-Tracker](https://github.com/ItzPolash/Basic-iOS-Gym-Tracker)**
+
+The original project was built with SwiftUI and SwiftData in Xcode. Gym Track Web brings its workout tracking features to the browser for offline use from the iPhone Home Screen.
 
 ## Use on iPhone
 
