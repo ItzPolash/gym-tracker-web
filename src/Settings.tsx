@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useRegisterSW } from "virtual:pwa-register/react";
+import type { useAppUpdates } from "./useAppUpdates";
 import { restoreBackup, validateBackup, type BackupData } from "./backup";
 import {
   downloadBackup,
@@ -12,11 +12,13 @@ export function Settings({
   busy,
   backupData,
   onRestored,
+  updates,
 }: {
   run: (fn: () => Promise<unknown>) => Promise<boolean>;
   busy: boolean;
   backupData: BackupData | null;
   onRestored: () => void;
+  updates: ReturnType<typeof useAppUpdates>;
 }) {
   const [appearance, setAppearance] = useState<Appearance>(() => {
       try {
@@ -30,15 +32,6 @@ export function Settings({
     [savingFile, setSavingFile] = useState(false),
     [online, setOnline] = useState(navigator.onLine),
     [persistent, setPersistent] = useState(false);
-  const {
-    offlineReady: [offlineReady],
-    needRefresh: [needRefresh],
-    updateServiceWorker,
-  } = useRegisterSW({
-    onRegisterError(e) {
-      setMessage(`Offline setup failed: ${e.message}. Reconnect and reload.`);
-    },
-  });
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: light)");
     const apply = () =>
@@ -96,32 +89,42 @@ export function Settings({
         </p>
         <p role="status" className="notice">
           {online ? "Online" : "Offline"} ·{" "}
-          {offlineReady
+          {updates.offlineReady
             ? "Ready for offline use"
-            : navigator.serviceWorker?.controller
-              ? "Offline app installed"
-              : "Preparing offline app — keep this page open online"}
+            : updates.supported
+              ? "Preparing offline app — keep this page open online"
+              : "Offline installation unavailable"}
         </p>
-        {needRefresh && (
+        <p className="muted">
+          Updates are checked automatically when you open the app online. Return
+          to Home to apply a downloaded update.
+        </p>
+        <button
+          disabled={
+            !online ||
+            !updates.supported ||
+            updates.checkingManually ||
+            savingFile
+          }
+          onClick={updates.checkForUpdates}
+        >
+          {updates.checkingManually ? "Checking…" : "Check for updates"}
+        </button>
+        {updates.updateReady && (
           <>
             <p className="muted">
               An update is ready. Finish editing and save your work before
               reloading.
             </p>
-            <button
-              disabled={busy}
-              onClick={() => {
-                if (
-                  confirm(
-                    "Reload to apply the update? Saved workouts will remain on this device.",
-                  )
-                )
-                  void updateServiceWorker(true);
-              }}
-            >
+            <button disabled={busy || savingFile} onClick={updates.applyUpdate}>
               Apply update
             </button>
           </>
+        )}
+        {updates.status && (
+          <p role="status" className="notice">
+            {updates.status}
+          </p>
         )}
       </article>
       <article className="card">

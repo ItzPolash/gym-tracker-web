@@ -41,6 +41,8 @@ Install the test browser first with `npx playwright install chromium`. Browser t
 
 `main` is the deploy branch. Each implementation phase has its own commit. Future changes can use feature branches and pull requests. CI runs model/persistence tests and a production build; deployment runs after a passing build. GitHub Pages uses Actions as its publishing source. Keep the project name/base path stable because browser data and cache scope depend on the URL.
 
+Installed apps check for new releases at launch, when returning to the foreground, and after reconnecting. A downloaded update reloads the app on Home so an active workout or routine editor can be finished first. Settings also offers Check for updates and Apply update. The service worker caches the app files, while IndexedDB retains the workouts across releases.
+
 ## Migration and architecture
 
 See [feature map](docs/MIGRATION.md) and [native export instructions](migration/README.md). The original Swift repository is unchanged. The Swift export helper requires compilation and verification in Xcode before using it on existing device data.

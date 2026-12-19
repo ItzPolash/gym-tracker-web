@@ -5,6 +5,7 @@ import { Routines } from "./Routines";
 import { Workout } from "./Workout";
 import { Home, History, Calendar } from "./Review";
 import { Settings } from "./Settings";
+import { useAppUpdates } from "./useAppUpdates";
 import "./style.css";
 export default function App() {
   const [routines, setRoutines] = useState<Routine[]>([]),
@@ -17,6 +18,9 @@ export default function App() {
     [selected, setSelected] = useState<string | null>(null);
   const queue = useRef(Promise.resolve());
   const pending = useRef(0);
+  const updates = useAppUpdates(
+    tab === "Home" && !selected && !busy && !loading,
+  );
   async function refresh() {
     try {
       const [r, s] = await db.transaction("r", db.routines, db.sessions, () =>
@@ -84,6 +88,12 @@ export default function App() {
         </a>
       </header>
       <main>
+        {updates.updateReady &&
+          (selected || (tab !== "Home" && tab !== "Settings")) && (
+            <p role="status" className="notice">
+              Update ready. Return to Home after saving your work to apply it.
+            </p>
+          )}
         {error && (
           <div role="alert" className="error">
             {error}
@@ -150,6 +160,7 @@ export default function App() {
             busy={busy}
             backupData={storageReady ? { routines, sessions } : null}
             onRestored={() => setSelected(null)}
+            updates={updates}
           />
         </div>
       </main>
